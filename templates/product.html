@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ display_name }} · Amazon ES Price Checker{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+<p><a href="/">&larr; Volver</a></p>
+
+<section class="hero-panel">
+  <h1>{{ display_name }}</h1>
+  <p class="lede">
+    <a href="{{ product.url }}" target="_blank" rel="noopener">Abrir en Amazon</a>
+    · ASIN {{ product.asin }}
+  </p>
+  {% if product.title and product.name %}
+  <p class="muted">Título Amazon: {{ product.title }}</p>
+  {% endif %}
+  <p class="price-now">
+    {% if product.last_price is not none %}
+      {{ product.last_price }} €
+      <span class="muted">· {{ product.last_checked_at }}</span>
+    {% else %}
+      Sin precio todavía
+    {% endif %}
+  </p>
+</section>
+
+<section class="form-panel">
+  <h2>Configuración</h2>
+  <form method="post" action="/products/{{ product.id }}" class="product-form">
+    <label>
+      Nombre del producto
+      <input type="text" name="name" value="{{ product.name or '' }}" required>
+    </label>
+    <div class="row">
+      <label>
+        Buen descuento (€)
+        <input type="text" name="min_price" value="{{ product.min_price or '' }}" inputmode="decimal" placeholder="avisa si baja de aquí">
+      </label>
+      <label>
+        Chollo (€)
+        <input type="text" name="max_price" value="{{ product.max_price or '' }}" inputmode="decimal" placeholder="avisa si baja de aquí">
+      </label>
+    </div>
+    <label class="checkbox">
+      <input type="checkbox" name="active" {% if product.active %}checked{% endif %}>
+      Activo (incluir en checks)
+    </label>
+    <button type="submit" class="btn">Guardar cambios</button>
+  </form>
+  <form method="post" action="/products/{{ product.id }}/delete" onsubmit="return confirm('¿Borrar este producto?');">
+    <button type="submit" class="btn btn-danger">Borrar</button>
+  </form>
+</section>
+
+<section>
+  <h2>Historial de precios — {{ display_name }}</h2>
+  <canvas id="price-chart" height="120"></canvas>
+  {% if not history %}
+  <p class="muted">Aún no hay puntos. Pulsa «Comprobar ahora».</p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.PRODUCT_NAME = {{ display_name | tojson }};
+  window.PRICE_HISTORY = {{ chart_labels | tojson }};
+  window.PRICE_VALUES = {{ chart_prices | tojson }};
+  if (window.initPriceChart) {
+    window.initPriceChart();
+  }
+</script>
+{% endblock %}

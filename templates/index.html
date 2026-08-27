@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Productos · Amazon ES Price Checker{% endblock %}
+{% block content %}
+<section class="hero-panel">
+  <h1>Productos</h1>
+  <p class="lede">Añade URLs de amazon.es y recibe avisos por Telegram al cruzar umbrales.</p>
+</section>
+
+{% if error %}
+<p class="flash flash-error">{{ error }}</p>
+{% endif %}
+
+<section class="form-panel">
+  <h2>Añadir producto</h2>
+  <form method="post" action="/products" class="product-form">
+    <label>
+      Nombre del producto
+      <input type="text" name="name" required placeholder="Ej. Aiper IrriSense 2">
+    </label>
+    <label>
+      URL de Amazon
+      <input type="url" name="url" required placeholder="https://www.amazon.es/dp/...">
+    </label>
+    <div class="row">
+      <label>
+        Buen descuento (€)
+        <input type="text" name="min_price" inputmode="decimal" placeholder="avisa si baja de aquí">
+      </label>
+      <label>
+        Chollo (€)
+        <input type="text" name="max_price" inputmode="decimal" placeholder="avisa si baja de aquí">
+      </label>
+    </div>
+    <button type="submit" class="btn">Guardar</button>
+  </form>
+</section>
+
+<section>
+  <h2>Listado</h2>
+  {% if products %}
+  <table class="products-table">
+    <thead>
+      <tr>
+        <th>Producto</th>
+        <th>Último precio</th>
+        <th>Buen descuento</th>
+        <th>Chollo</th>
+        <th>Estado</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>
+          <a href="/products/{{ p.id }}">{{ p.name or p.title or p.asin }}</a>
+          <div class="muted">{{ p.asin }}{% if p.title and p.name %} · {{ p.title[:60] }}{% if p.title|length > 60 %}…{% endif %}{% endif %}</div>
+        </td>
+        <td>{% if p.last_price is not none %}{{ p.last_price }} €{% else %}—{% endif %}</td>
+        <td>{% if p.min_price is not none %}{{ p.min_price }}{% else %}—{% endif %}</td>
+        <td>{% if p.max_price is not none %}{{ p.max_price }}{% else %}—{% endif %}</td>
+        <td>{% if p.active %}activo{% else %}pausado{% endif %}</td>
+        <td><a href="/products/{{ p.id }}">Ver</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Todavía no hay productos.</p>
+  {% endif %}
+</section>
+{% endblock %}
